@@ -1,0 +1,93 @@
+{
+  "title": "Contactos",
+  "empty": "Todavía no hay contactos.",
+  "individual": "Autónomo",
+  "company": "Empresa",
+  "newContact": "Nuevo contacto",
+  "editContact": "Editar contacto",
+  "searchPlaceholder": "Buscar por nombre o CIF...",
+  "clientList": "Lista de clientes",
+  "total": "total",
+  "tabs": {
+    "all": "Todos",
+    "company": "Empresas",
+    "individual": "Autónomos"
+  },
+  "fields": {
+    "name": "Nombre",
+    "type": "Tipo",
+    "taxId": "NIF/CIF",
+    "nif": "NIF",
+    "cif": "CIF",
+    "street": "Dirección",
+    "city": "Población",
+    "province": "Provincia",
+    "postalCode": "Código postal",
+    "email": "Email",
+    "phone": "Teléfono"
+  },
+  "placeholders": {
+    "name": "Nombre completo o razón social",
+    "street": "Calle y número",
+    "email": "correo@ejemplo.com",
+    "phone": "+34 600 000 000"
+  },
+  "validation": {
+    "nameRequired": "El nombre es obligatorio.",
+    "maxLength": "Máximo {{max}} caracteres.",
+    "duplicateName": "Ya existe un contacto con este nombre.",
+    "duplicateTaxId": "Ya existe un contacto con este NIF/CIF."
+  },
+  "actions": {
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "saved": "Guardado",
+    "edit": "Editar",
+    "delete": "Eliminar contacto",
+    "deleting": "Eliminando...",
+    "cancel": "Cancelar",
+    "addContact": "Nuevo contacto"
+  },
+  "status": {
+    "draft": "Borrador",
+    "sent": "Enviado",
+    "accepted": "Aceptado",
+    "rejected": "Rechazado",
+    "paid": "Pagado",
+    "cancelled": "Cancelado"
+  },
+  "detail": {
+    "documents": "Documentos",
+    "noDocuments": "Sin documentos",
+    "noDocumentsHint": "Este contacto todavía no tiene documentos vinculados.",
+    "tabs": {
+      "all": "Todos",
+      "invoice": "Facturas",
+      "quote": "Presupuestos"
+    },
+    "table": {
+      "number": "Número",
+      "date": "Fecha",
+      "amount": "Importe",
+      "status": "Estado"
+    }
+  },
+  "deleteDialog": {
+    "title": "Eliminar contacto",
+    "description": "Esta acción no se puede deshacer.",
+    "linkedDocuments": "Este contacto tiene {{count}} documento vinculado. Si lo eliminas, quedará sin contacto asignado.",
+    "linkedDocuments_other": "Este contacto tiene {{count}} documentos vinculados. Si lo eliminas, quedarán sin contacto asignado."
+  },
+  "errors": {
+    "saveFailed": "Error al guardar.",
+    "deleteFailed": "Error al eliminar.",
+    "notAuthenticated": "No autenticado."
+  },
+  "emptyState": {
+    "noContacts": "Sin contactos",
+    "noContactsHint": "Añade tu primer contacto para empezar.",
+    "noResults": "Sin resultados",
+    "noResultsHint": "Prueba con otro término de búsqueda."
+  },
+  "loading": "Cargando..."
+}

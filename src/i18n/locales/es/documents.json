@@ -1,0 +1,180 @@
+{
+  "title": "Documentos",
+  "new": "Nuevo documento",
+  "edit": "Editar documento",
+  "quote": "Presupuesto",
+  "invoice": "Factura",
+  "empty": "Todavía no hay documentos.",
+  "type": "Tipo de documento",
+  "number": "Número",
+  "issueDate": "Fecha de emisión",
+  "client": "Cliente",
+  "searchClient": "Buscar por nombre o NIF/CIF...",
+  "createNewClient": "Crear nuevo cliente",
+  "noClientResults": "Sin resultados para esa búsqueda",
+  "removeClient": "Quitar",
+  "editClient": "Editar",
+  "newClientDialog": {
+    "title": "Nuevo cliente",
+    "continue": "Continuar",
+    "cancel": "Cancelar"
+  },
+  "editClientDialog": {
+    "title": "Editar cliente",
+    "saveChanges": "¿Guardar los cambios en tu agenda de contactos?",
+    "updateAgenda": "Actualizar en agenda",
+    "onlyDocument": "Solo para este documento"
+  },
+  "saveToContacts": "¿Guardar este cliente en tu agenda de contactos?",
+  "saveToContactsYes": "Sí, guardar en agenda",
+  "saveToContactsNo": "Solo para este documento",
+  "lines": {
+    "title": "Líneas",
+    "quantity": "Cantidad",
+    "concept": "Concepto",
+    "unitPrice": "Precio unit.",
+    "total": "Total",
+    "addLine": "Añadir línea",
+    "conceptPlaceholder": "Descripción del servicio o producto"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "discountLabel": "Descuento",
+    "base": "Base imponible",
+    "tax": "IVA ({{rate}}%)",
+    "total": "Total"
+  },
+  "notes": "Notas y condiciones",
+  "notesPlaceholder": "Condiciones de pago, plazos, observaciones...",
+  "actions": {
+    "save": "Guardar borrador",
+    "saving": "Guardando...",
+    "saved": "Guardado"
+  },
+  "validation": {
+    "numberRequired": "Introduce el número de documento",
+    "numberExists": "Ya existe un documento con este número",
+    "issueDateRequired": "La fecha de emisión es obligatoria",
+    "clientRequired": "Debes seleccionar o crear un cliente",
+    "linesRequired": "Añade al menos un concepto",
+    "conceptRequired": "El concepto es obligatorio",
+    "conceptMaxLength": "El concepto no puede superar los 150 caracteres",
+    "quantityRequired": "La cantidad debe ser mayor que 0",
+    "priceNegative": "El precio no puede ser negativo",
+    "discountRange": "El descuento debe estar entre 0 y 100"
+  },
+  "errors": {
+    "saveFailed": "Error al guardar el documento",
+    "loadFailed": "Error al cargar el documento",
+    "notDraft": "Solo se pueden editar documentos en estado borrador",
+    "notFound": "Documento no encontrado"
+  },
+  "status": {
+    "draft": "Borrador",
+    "sent": "Enviado",
+    "accepted": "Aceptado",
+    "rejected": "Rechazado",
+    "paid": "Pagado",
+    "cancelled": "Cancelado"
+  },
+  "statusQuote": {
+    "draft": "Borrador",
+    "sent": "Enviado",
+    "accepted": "Aceptado",
+    "rejected": "Rechazado"
+  },
+  "statusInvoice": {
+    "draft": "Borrador",
+    "sent": "Enviada",
+    "paid": "Cobrada",
+    "cancelled": "Cancelada"
+  },
+  "detail": {
+    "backToList": "Volver",
+    "edit": "Editar",
+    "downloadPdf": "Descargar PDF",
+    "share": "Compartir",
+    "duplicate": "Duplicar",
+    "duplicating": "Duplicando...",
+    "convertToInvoice": "Convertir a Factura",
+    "converting": "Convirtiendo...",
+    "clientSection": "Cliente",
+    "individual": "Particular",
+    "company": "Empresa",
+    "lineItemsSection": "Conceptos",
+    "columns": {
+      "quantity": "Cant.",
+      "concept": "Concepto",
+      "unitPrice": "P. unit.",
+      "total": "Total"
+    },
+    "totals": {
+      "discount": "Descuento {{rate}}%"
+    },
+    "errors": {
+      "loadFailed": "Error al cargar el documento",
+      "notFound": "Documento no encontrado",
+      "duplicateFailed": "Error al duplicar el documento",
+      "statusChange": "Error al cambiar el estado",
+      "convertFailed": "Error al convertir a factura"
+    }
+  },
+  "list": {
+    "subtitle": "Gestiona tu facturación profesional con precisión editorial.",
+    "searchPlaceholder": "Buscar por cliente o referencia...",
+    "tabs": {
+      "all": "Todos",
+      "quotes": "Presupuestos",
+      "invoices": "Facturas"
+    },
+    "columns": {
+      "reference": "REFERENCIA",
+      "client": "CLIENTE",
+      "date": "FECHA",
+      "amount": "IMPORTE",
+      "status": "ESTADO",
+      "actions": "ACCIONES"
+    },
+    "advancedFilters": "Filtros Avanzados",
+    "filters": {
+      "dateRange": "Fecha",
+      "dateFrom": "Desde",
+      "dateTo": "Hasta",
+      "amountMin": "Importe mín.",
+      "amountMax": "Importe máx.",
+      "amountRange": "Rango de importe",
+      "amount": "Importe",
+      "status": "Estado",
+      "client": "Cliente",
+      "sortBy": "Ordenar por",
+      "sortDateDesc": "Más reciente",
+      "sortDateAsc": "Más antigua",
+      "sortAmountDesc": "Mayor importe",
+      "sortAmountAsc": "Menor importe",
+      "clearFilters": "Limpiar filtros",
+      "drawerTitle": "Filtros"
+    },
+    "noClient": "Sin cliente",
+    "convertToInvoice": "Convertir a Factura",
+    "downloadPdf": "Descargar PDF",
+    "loadMore": "MOSTRAR MÁS DOCUMENTOS",
+    "empty": {
+      "noDocuments": "Todavía no tienes documentos",
+      "noDocumentsCta": "Crea tu primer documento",
+      "noResults": "No se encontraron documentos",
+      "resetFilters": "Limpiar filtros"
+    },
+    "errors": {
+      "statusChange": "Error al cambiar el estado",
+      "convertFailed": "Error al convertir a factura"
+    },
+    "sort": {
+      "dateDesc": "Fecha: más reciente",
+      "dateAsc": "Fecha: más antigua",
+      "numberAsc": "Identificador: A-Z",
+      "numberDesc": "Identificador: Z-A",
+      "amountDesc": "Importe: mayor",
+      "amountAsc": "Importe: menor"
+    }
+  }
+}

@@ -1,0 +1,180 @@
+{
+  "title": "Documents",
+  "new": "New document",
+  "edit": "Edit document",
+  "quote": "Quote",
+  "invoice": "Invoice",
+  "empty": "No documents yet.",
+  "type": "Document type",
+  "number": "Number",
+  "issueDate": "Issue date",
+  "client": "Client",
+  "searchClient": "Search by name or tax ID...",
+  "createNewClient": "Create new client",
+  "noClientResults": "No results for that search",
+  "removeClient": "Remove",
+  "editClient": "Edit",
+  "newClientDialog": {
+    "title": "New client",
+    "continue": "Continue",
+    "cancel": "Cancel"
+  },
+  "editClientDialog": {
+    "title": "Edit client",
+    "saveChanges": "Save changes to your contacts?",
+    "updateAgenda": "Update in contacts",
+    "onlyDocument": "Only for this document"
+  },
+  "saveToContacts": "Save this client to your contacts?",
+  "saveToContactsYes": "Yes, save to contacts",
+  "saveToContactsNo": "Only for this document",
+  "lines": {
+    "title": "Line items",
+    "quantity": "Qty",
+    "concept": "Description",
+    "unitPrice": "Unit price",
+    "total": "Total",
+    "addLine": "Add line",
+    "conceptPlaceholder": "Service or product description"
+  },
+  "totals": {
+    "subtotal": "Subtotal",
+    "discountLabel": "Discount",
+    "base": "Taxable base",
+    "tax": "VAT ({{rate}}%)",
+    "total": "Total"
+  },
+  "notes": "Notes and conditions",
+  "notesPlaceholder": "Payment terms, deadlines, remarks...",
+  "actions": {
+    "save": "Save draft",
+    "saving": "Saving...",
+    "saved": "Saved"
+  },
+  "validation": {
+    "numberRequired": "Enter the document number",
+    "numberExists": "A document with this number already exists",
+    "issueDateRequired": "Issue date is required",
+    "clientRequired": "You must select or create a client",
+    "linesRequired": "Add at least one line item",
+    "conceptRequired": "Description is required",
+    "conceptMaxLength": "Description cannot exceed 150 characters",
+    "quantityRequired": "Quantity must be greater than 0",
+    "priceNegative": "Price cannot be negative",
+    "discountRange": "Discount must be between 0 and 100"
+  },
+  "errors": {
+    "saveFailed": "Failed to save document",
+    "loadFailed": "Failed to load document",
+    "notDraft": "Only draft documents can be edited",
+    "notFound": "Document not found"
+  },
+  "status": {
+    "draft": "Draft",
+    "sent": "Sent",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "paid": "Paid",
+    "cancelled": "Cancelled"
+  },
+  "statusQuote": {
+    "draft": "Draft",
+    "sent": "Sent",
+    "accepted": "Accepted",
+    "rejected": "Rejected"
+  },
+  "statusInvoice": {
+    "draft": "Draft",
+    "sent": "Sent",
+    "paid": "Paid",
+    "cancelled": "Cancelled"
+  },
+  "detail": {
+    "backToList": "Back",
+    "edit": "Edit",
+    "downloadPdf": "Download PDF",
+    "share": "Share",
+    "duplicate": "Duplicate",
+    "duplicating": "Duplicating...",
+    "convertToInvoice": "Convert to Invoice",
+    "converting": "Converting...",
+    "clientSection": "Client",
+    "individual": "Individual",
+    "company": "Company",
+    "lineItemsSection": "Line items",
+    "columns": {
+      "quantity": "Qty",
+      "concept": "Description",
+      "unitPrice": "Unit price",
+      "total": "Total"
+    },
+    "totals": {
+      "discount": "Discount {{rate}}%"
+    },
+    "errors": {
+      "loadFailed": "Failed to load document",
+      "notFound": "Document not found",
+      "duplicateFailed": "Failed to duplicate document",
+      "statusChange": "Failed to change status",
+      "convertFailed": "Failed to convert to invoice"
+    }
+  },
+  "list": {
+    "subtitle": "Manage your professional billing with editorial precision.",
+    "searchPlaceholder": "Search by client or reference...",
+    "tabs": {
+      "all": "All",
+      "quotes": "Quotes",
+      "invoices": "Invoices"
+    },
+    "columns": {
+      "reference": "REFERENCE",
+      "client": "CLIENT",
+      "date": "DATE",
+      "amount": "AMOUNT",
+      "status": "STATUS",
+      "actions": "ACTIONS"
+    },
+    "advancedFilters": "Advanced Filters",
+    "filters": {
+      "dateRange": "Date",
+      "dateFrom": "From",
+      "dateTo": "To",
+      "amountMin": "Min amount",
+      "amountMax": "Max amount",
+      "amountRange": "Amount range",
+      "amount": "Amount",
+      "status": "Status",
+      "client": "Client",
+      "sortBy": "Sort by",
+      "sortDateDesc": "Most recent",
+      "sortDateAsc": "Oldest",
+      "sortAmountDesc": "Highest amount",
+      "sortAmountAsc": "Lowest amount",
+      "clearFilters": "Clear filters",
+      "drawerTitle": "Filters"
+    },
+    "noClient": "No client",
+    "convertToInvoice": "Convert to Invoice",
+    "downloadPdf": "Download PDF",
+    "loadMore": "SHOW MORE DOCUMENTS",
+    "empty": {
+      "noDocuments": "You have no documents yet",
+      "noDocumentsCta": "Create your first document",
+      "noResults": "No documents found",
+      "resetFilters": "Clear filters"
+    },
+    "errors": {
+      "statusChange": "Failed to change status",
+      "convertFailed": "Failed to convert to invoice"
+    },
+    "sort": {
+      "dateDesc": "Date: most recent",
+      "dateAsc": "Date: oldest",
+      "numberAsc": "Reference: A-Z",
+      "numberDesc": "Reference: Z-A",
+      "amountDesc": "Amount: highest",
+      "amountAsc": "Amount: lowest"
+    }
+  }
+}

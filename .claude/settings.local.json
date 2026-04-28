@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir \"c:\\\\Users\\\\pable\\\\Documents\\\\Proyectos\\\\invoice-generator\")",
+      "Bash(npm create *)",
+      "Bash(npm --version)",
+      "Bash(npx shadcn@latest --help)",
+      "Bash(npx shadcn@latest init --help)",
+      "Bash(npm show *)",
+      "Bash(cp -r _scaffold/. .)",
+      "Bash(rm -rf _scaffold)",
+      "Bash(npm install *)",
+      "Bash(npx shadcn@latest init)",
+      "Bash(npx shadcn@latest init --yes)",
+      "Bash(npx shadcn@latest init -t vite -p nova -y)",
+      "Bash(npx tsc *)",
+      "Bash(timeout 10 npm run dev)",
+      "Bash(npx vite *)",
+      "Bash(npm run *)"
+    ]
+  }
+}

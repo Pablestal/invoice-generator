@@ -1,0 +1,93 @@
+{
+  "title": "Contacts",
+  "empty": "No contacts yet.",
+  "individual": "Individual",
+  "company": "Company",
+  "newContact": "New contact",
+  "editContact": "Edit contact",
+  "searchPlaceholder": "Search by name or tax ID...",
+  "clientList": "Client list",
+  "total": "total",
+  "tabs": {
+    "all": "All",
+    "company": "Companies",
+    "individual": "Freelancers"
+  },
+  "fields": {
+    "name": "Name",
+    "type": "Type",
+    "taxId": "Tax ID",
+    "nif": "NIF",
+    "cif": "CIF",
+    "street": "Address",
+    "city": "City",
+    "province": "Province",
+    "postalCode": "Postal code",
+    "email": "Email",
+    "phone": "Phone"
+  },
+  "placeholders": {
+    "name": "Full name or company name",
+    "street": "Street and number",
+    "email": "email@example.com",
+    "phone": "+1 600 000 000"
+  },
+  "validation": {
+    "nameRequired": "Name is required.",
+    "maxLength": "Maximum {{max}} characters.",
+    "duplicateName": "A contact with this name already exists.",
+    "duplicateTaxId": "A contact with this tax ID already exists."
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Saved",
+    "edit": "Edit",
+    "delete": "Delete contact",
+    "deleting": "Deleting...",
+    "cancel": "Cancel",
+    "addContact": "New contact"
+  },
+  "status": {
+    "draft": "Draft",
+    "sent": "Sent",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "paid": "Paid",
+    "cancelled": "Cancelled"
+  },
+  "detail": {
+    "documents": "Documents",
+    "noDocuments": "No documents",
+    "noDocumentsHint": "This contact has no linked documents yet.",
+    "tabs": {
+      "all": "All",
+      "invoice": "Invoices",
+      "quote": "Quotes"
+    },
+    "table": {
+      "number": "Number",
+      "date": "Date",
+      "amount": "Amount",
+      "status": "Status"
+    }
+  },
+  "deleteDialog": {
+    "title": "Delete contact",
+    "description": "This action cannot be undone.",
+    "linkedDocuments": "This contact has {{count}} linked document. If deleted, it will have no contact assigned.",
+    "linkedDocuments_other": "This contact has {{count}} linked documents. If deleted, they will have no contact assigned."
+  },
+  "errors": {
+    "saveFailed": "Failed to save.",
+    "deleteFailed": "Failed to delete.",
+    "notAuthenticated": "Not authenticated."
+  },
+  "emptyState": {
+    "noContacts": "No contacts",
+    "noContactsHint": "Add your first contact to get started.",
+    "noResults": "No results",
+    "noResultsHint": "Try a different search term."
+  },
+  "loading": "Loading..."
+}

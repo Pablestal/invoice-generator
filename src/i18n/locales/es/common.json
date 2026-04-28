@@ -1,0 +1,29 @@
+{
+  "app": {
+    "name": "Invoice Gen",
+    "tagline": "El editor fiscal"
+  },
+  "nav": {
+    "dashboard": "Panel",
+    "documents": "Documentos",
+    "contacts": "Contactos",
+    "settings": "Ajustes",
+    "newDocument": "Nuevo Documento"
+  },
+  "action": {
+    "logout": "Cerrar sesión",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "create": "Crear"
+  },
+  "status": {
+    "draft": "Borrador",
+    "sent": "Enviado",
+    "accepted": "Aceptado",
+    "rejected": "Rechazado",
+    "paid": "Pagado",
+    "cancelled": "Cancelado"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "tagline": "El editor fiscal",
+  "title": "Acceso Profesional",
+  "subtitle": "Inicie sesión para gestionar su facturación",
+  "email": "Email",
+  "emailPlaceholder": "nombre@ejemplo.com",
+  "password": "Contraseña",
+  "showPassword": "Mostrar contraseña",
+  "hidePassword": "Ocultar contraseña",
+  "submit": "Entrar",
+  "submitting": "Entrando...",
+  "forgotPassword": "¿Has olvidado tu contraseña?",
+  "error": "Credenciales incorrectas. Inténtelo de nuevo.",
+  "footer": "© 2024 Invoice Gen · Privacidad y Seguridad"
+}
