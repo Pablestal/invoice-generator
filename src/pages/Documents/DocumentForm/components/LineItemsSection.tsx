@@ -44,14 +44,23 @@ function MobileLineCard({
         <p className="text-[10px] font-semibold text-text-secondary/50 uppercase tracking-wide mb-1">
           {t("lines.concept")}
         </p>
-        <input
-          className={`w-full bg-transparent text-sm text-text-primary focus:outline-none ${
+        <textarea
+          className={`w-full bg-transparent text-sm text-text-primary focus:outline-none resize-none overflow-hidden leading-snug ${
             lineErrs?.concept ? "placeholder:text-red-400" : ""
           }`}
+          rows={1}
           value={line.concept}
           maxLength={150}
           placeholder={t("lines.conceptPlaceholder")}
-          onChange={(e) => update({ concept: e.target.value })}
+          onChange={(e) => {
+            e.target.style.height = "auto";
+            e.target.style.height = `${e.target.scrollHeight}px`;
+            update({ concept: e.target.value });
+          }}
+          onFocus={(e) => {
+            e.target.style.height = "auto";
+            e.target.style.height = `${e.target.scrollHeight}px`;
+          }}
         />
       </div>
 
@@ -140,7 +149,7 @@ function LineRow({
       }`}
     >
       {/* Quantity */}
-      <td className="px-3 py-2.5 w-20">
+      <td className="px-3 py-2.5 w-20 align-top">
         <input
           className={`${cellInput} ${lineErrs?.quantity ? "text-red-500" : ""}`}
           type="number"
@@ -150,20 +159,34 @@ function LineRow({
           onChange={(e) =>
             update({ quantity: parseFloat(e.target.value) || 0 })
           }
+          onBlur={(e) => {
+            if (!e.target.value || parseFloat(e.target.value) === 0) {
+              update({ quantity: 1 });
+            }
+          }}
         />
       </td>
       {/* Concept */}
-      <td className="px-3 py-2.5">
-        <input
-          className={`${conceptInput} ${lineErrs?.concept ? "border-b border-red-400" : ""}`}
+      <td className="px-3 py-2.5 align-top">
+        <textarea
+          className={`${conceptInput} resize-none overflow-hidden leading-snug ${lineErrs?.concept ? "border-b border-red-400" : ""}`}
+          rows={1}
           value={line.concept}
           maxLength={150}
           placeholder={t("lines.conceptPlaceholder")}
-          onChange={(e) => update({ concept: e.target.value })}
+          onChange={(e) => {
+            e.target.style.height = "auto";
+            e.target.style.height = `${e.target.scrollHeight}px`;
+            update({ concept: e.target.value });
+          }}
+          onFocus={(e) => {
+            e.target.style.height = "auto";
+            e.target.style.height = `${e.target.scrollHeight}px`;
+          }}
         />
       </td>
       {/* Unit price */}
-      <td className="px-3 py-2.5 w-28">
+      <td className="px-3 py-2.5 w-28 align-top">
         <PriceInput
           className={cellInput}
           value={line.unitPrice}
@@ -171,11 +194,11 @@ function LineRow({
         />
       </td>
       {/* Total */}
-      <td className="px-3 py-2.5 w-28 text-right text-sm font-medium text-text-primary tabular-nums">
+      <td className="px-3 py-2.5 w-28 text-right text-sm font-medium text-text-primary tabular-nums align-top">
         {fmt(line.total)}
       </td>
       {/* Delete */}
-      <td className="px-3 py-2.5 w-10">
+      <td className="px-3 py-2.5 w-10 align-top">
         {canDelete && (
           <button
             type="button"

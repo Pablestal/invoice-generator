@@ -1,5 +1,8 @@
-import { Download, ArrowRightLeft } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowRightLeft, Copy, Download, Eye, FileText, MoreVertical, Pencil, Share2, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import type { DocumentListItem } from "@/store/documentStore";
 import StatusBadge from "./StatusBadge";
 
@@ -25,6 +28,11 @@ interface Props {
   onStatusChange: (id: string, status: string) => void;
   onConvert: (id: string) => void;
   onRowClick: (id: string) => void;
+  onDelete: (id: string) => void;
+  onEdit: (id: string) => void;
+  onPreviewPdf: (id: string) => void;
+  onDownloadPdf: (id: string) => void;
+  onDuplicate: (id: string) => void;
 }
 
 export default function DocumentRow({
@@ -33,20 +41,156 @@ export default function DocumentRow({
   onStatusChange,
   onConvert,
   onRowClick,
+  onDelete,
+  onEdit,
+  onPreviewPdf,
+  onDownloadPdf,
+  onDuplicate,
 }: Props) {
   const { t } = useTranslation("documents");
+  const navigate = useNavigate();
+  const [showMenu, setShowMenu] = useState(false);
+  const [menuStyle, setMenuStyle] = useState<React.CSSProperties>({});
+  const menuPortalRef = useRef<HTMLDivElement>(null);
 
-  const isCancelled =
-    item.status === "cancelled" || item.status === "rejected";
+  useEffect(() => {
+    if (!showMenu) return;
+    function handleClick(e: MouseEvent) {
+      if (menuPortalRef.current && !menuPortalRef.current.contains(e.target as Node)) {
+        setShowMenu(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [showMenu]);
+
+  function handleMenuToggle(e: React.MouseEvent<HTMLButtonElement>) {
+    e.stopPropagation();
+    e.preventDefault();
+    if (showMenu) {
+      setShowMenu(false);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    const estimatedHeight = 360;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const style: React.CSSProperties = {
+      position: "fixed",
+      right: window.innerWidth - rect.right,
+      width: 208,
+      zIndex: 9999,
+    };
+    if (spaceBelow < estimatedHeight) {
+      style.bottom = window.innerHeight - rect.top + 4;
+    } else {
+      style.top = rect.bottom + 4;
+    }
+    setMenuStyle(style);
+    setShowMenu(true);
+  }
+
+  const isCancelled = item.status === "cancelled" || item.status === "rejected";
+  const isDraft = item.status === "draft";
   const canConvert =
     item.type === "quote" &&
     item.status === "accepted" &&
     !item.convertedToInvoiceId;
+  const isConverted =
+    item.type === "quote" && item.status === "converted" && !!item.convertedToInvoiceId;
+  const hasOriginQuote = item.type === "invoice" && !!item.originQuoteId;
 
-
+  const menuPortal = showMenu
+    ? createPortal(
+        <div
+          ref={menuPortalRef}
+          style={menuStyle}
+          className="bg-surface border border-accent rounded-2xl shadow-lg overflow-hidden"
+        >
+          {isDraft && (
+            <button
+              onClick={() => { setShowMenu(false); onEdit(item.id); }}
+              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-text-primary hover:bg-background transition-colors cursor-pointer"
+            >
+              <Pencil size={15} />
+              {t("detail.edit")}
+            </button>
+          )}
+          <button
+            onClick={() => { setShowMenu(false); onPreviewPdf(item.id); }}
+            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-text-primary hover:bg-background transition-colors cursor-pointer"
+          >
+            <Eye size={15} />
+            {t("detail.previewPdf")}
+          </button>
+          <button
+            onClick={() => { setShowMenu(false); onDownloadPdf(item.id); }}
+            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-text-primary hover:bg-background transition-colors cursor-pointer"
+          >
+            <Download size={15} />
+            {t("detail.downloadPdf")}
+          </button>
+          <button
+            disabled
+            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-text-secondary/40 cursor-not-allowed"
+          >
+            <Share2 size={15} />
+            {t("detail.share")}
+          </button>
+          <button
+            onClick={() => { setShowMenu(false); onDuplicate(item.id); }}
+            className="w-full flex items-center gap-3 px-4 py-3 text-sm text-text-primary hover:bg-background transition-colors cursor-pointer"
+          >
+            <Copy size={15} />
+            {t("detail.duplicate")}
+          </button>
+          {canConvert && (
+            <button
+              onClick={() => { setShowMenu(false); onConvert(item.id); }}
+              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-text-primary hover:bg-background transition-colors cursor-pointer"
+            >
+              <ArrowRightLeft size={15} />
+              {t("detail.convertToInvoice")}
+            </button>
+          )}
+          {isConverted && (
+            <button
+              onClick={() => { setShowMenu(false); navigate(`/documents/${item.convertedToInvoiceId}`); }}
+              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#4338CA] hover:bg-[#EEF2FF] transition-colors cursor-pointer"
+            >
+              <FileText size={15} />
+              {t("detail.viewLinkedInvoice")}
+            </button>
+          )}
+          {hasOriginQuote && (
+            <button
+              onClick={() => { setShowMenu(false); navigate(`/documents/${item.originQuoteId}`); }}
+              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-text-primary hover:bg-background transition-colors cursor-pointer"
+            >
+              <FileText size={15} />
+              {t("detail.viewOriginQuote")}
+            </button>
+          )}
+          {isDraft && (
+            <>
+              <div className="border-t border-accent/50 mx-4" />
+              <button
+                onClick={() => { setShowMenu(false); onDelete(item.id); }}
+                className="w-full flex items-center gap-3 px-4 py-3 text-sm text-[#B91C1C] hover:bg-red-50 transition-colors cursor-pointer"
+              >
+                <Trash2 size={15} />
+                {t("detail.delete")}
+              </button>
+            </>
+          )}
+        </div>,
+        document.body
+      )
+    : null;
 
   return (
     <>
+      {menuPortal}
+
       {/* Desktop row */}
       <tr
         onClick={() => onRowClick(item.id)}
@@ -59,15 +203,13 @@ export default function DocumentRow({
         </td>
 
         <td className="py-4 px-4">
-          <div className="flex items-center">
-            <span className="text-sm text-text-primary truncate max-w-[180px]">
-              {item.contactName ?? (
-                <span className="text-text-secondary/50 italic">
-                  {t("list.noClient")}
-                </span>
-              )}
-            </span>
-          </div>
+          <span className="text-sm text-text-primary truncate max-w-[180px]">
+            {item.contactName ?? (
+              <span className="text-text-secondary/50 italic">
+                {t("list.noClient")}
+              </span>
+            )}
+          </span>
         </td>
 
         <td className="py-4 px-4 text-sm text-text-secondary/70 whitespace-nowrap">
@@ -88,22 +230,12 @@ export default function DocumentRow({
         </td>
 
         <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center gap-2 justify-end">
-            {canConvert && (
-              <button
-                disabled
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary/40 border border-accent/40 rounded-lg px-2.5 py-1.5 whitespace-nowrap cursor-not-allowed"
-              >
-                <ArrowRightLeft size={12} />
-                {t("list.convertToInvoice")}
-              </button>
-            )}
+          <div className="flex justify-end">
             <button
-              disabled
-              aria-label={t("list.downloadPdf")}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-text-secondary/30 cursor-not-allowed"
+              onMouseDown={handleMenuToggle}
+              className="p-1.5 rounded-lg text-text-secondary/40 hover:text-text-primary hover:bg-accent/20 transition-colors cursor-pointer"
             >
-              <Download size={15} />
+              <MoreVertical size={16} />
             </button>
           </div>
         </td>
@@ -141,6 +273,12 @@ export default function DocumentRow({
                 updating={updatingStatus}
                 onStatusChange={(s) => onStatusChange(item.id, s)}
               />
+              <button
+                onMouseDown={handleMenuToggle}
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-text-secondary/40 hover:text-text-primary hover:bg-accent/20 transition-colors cursor-pointer"
+              >
+                <MoreVertical size={16} />
+              </button>
             </div>
           </div>
         </td>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { usePersistedTab } from "@/hooks/usePersistedTab";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -344,7 +345,7 @@ function NewContactForm() {
 // ─── CONTACT DETAIL (/contacts/:id) ─────────────────────────────────────────
 
 type DocStatus = "draft" | "sent" | "accepted" | "rejected" | "paid" | "cancelled";
-type DocTab = "all" | "invoice" | "quote";
+type DocTab = "invoice" | "quote";
 
 interface DocRow {
   id: string;
@@ -432,7 +433,7 @@ function ContactDetailPage({ id }: { id: string }) {
 
   const [docs, setDocs] = useState<DocRow[]>([]);
   const [docsLoading, setDocsLoading] = useState(true);
-  const [docTab, setDocTab] = useState<DocTab>("all");
+  const [docTab, setDocTab] = usePersistedTab<DocTab>("tab_contact_docs", "invoice");
 
   const initialized = useRef(false);
 
@@ -547,11 +548,7 @@ function ContactDetailPage({ id }: { id: string }) {
     }
   }
 
-  const filteredDocs = docs.filter((d) => {
-    if (docTab === "invoice") return d.type === "invoice";
-    if (docTab === "quote") return d.type === "quote";
-    return true;
-  });
+  const filteredDocs = docs.filter((d) => d.type === docTab);
 
   const taxIdLabel =
     (contact?.entityType ?? form.entityType) === "company"
@@ -666,7 +663,7 @@ function ContactDetailPage({ id }: { id: string }) {
         </div>
 
         <div className="flex gap-0 mb-4 border-b border-accent">
-          {(["all", "invoice", "quote"] as DocTab[]).map((tab) => (
+          {(["invoice", "quote"] as DocTab[]).map((tab) => (
             <button
               key={tab}
               onClick={() => setDocTab(tab)}
@@ -703,7 +700,7 @@ function ContactDetailPage({ id }: { id: string }) {
         ) : (
           <div className="bg-surface border border-accent rounded-xl overflow-hidden">
             <table className="w-full text-sm">
-              <thead>
+              <thead className="hidden md:table-header-group">
                 <tr className="border-b border-accent/50 bg-background/60">
                   <th className="text-left px-4 py-3 text-xs font-medium text-text-secondary/50 uppercase tracking-wide">
                     {t("detail.table.number")}
@@ -722,30 +719,62 @@ function ContactDetailPage({ id }: { id: string }) {
               </thead>
               <tbody className="divide-y divide-accent/30">
                 {filteredDocs.map((doc) => (
-                  <tr
-                    key={doc.id}
-                    onClick={() => navigate(`/documents/${doc.id}`)}
-                    className="hover:bg-background/60 cursor-pointer transition-colors"
-                  >
-                    <td className="px-4 py-3 font-mono text-xs text-text-primary font-medium">
-                      {doc.number}
-                    </td>
-                    <td className="px-4 py-3 text-text-secondary/70 tabular-nums">
-                      {formatDate(doc.issue_date)}
-                    </td>
-                    <td className="px-4 py-3 text-right font-medium text-text-primary tabular-nums">
-                      {doc.total.toLocaleString("es-ES", {
-                        style: "currency",
-                        currency: "EUR",
-                      })}
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={doc.status} />
-                    </td>
-                    <td className="px-4 py-3 text-text-secondary/30">
-                      <ChevronRight size={14} />
-                    </td>
-                  </tr>
+                  <>
+                    {/* Desktop row */}
+                    <tr
+                      key={`${doc.id}-desktop`}
+                      onClick={() => navigate(`/documents/${doc.id}`)}
+                      className="hidden md:table-row hover:bg-background/60 cursor-pointer transition-colors"
+                    >
+                      <td className="px-4 py-3 font-mono text-xs text-text-primary font-medium">
+                        {doc.number}
+                      </td>
+                      <td className="px-4 py-3 text-text-secondary/70 tabular-nums">
+                        {formatDate(doc.issue_date)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-medium text-text-primary tabular-nums">
+                        {doc.total.toLocaleString("es-ES", {
+                          style: "currency",
+                          currency: "EUR",
+                        })}
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge status={doc.status} />
+                      </td>
+                      <td className="px-4 py-3 text-text-secondary/30">
+                        <ChevronRight size={14} />
+                      </td>
+                    </tr>
+
+                    {/* Mobile card */}
+                    <tr
+                      key={`${doc.id}-mobile`}
+                      onClick={() => navigate(`/documents/${doc.id}`)}
+                      className="md:hidden cursor-pointer active:bg-background/60"
+                    >
+                      <td colSpan={5} className="py-3 px-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <p className="text-sm font-semibold text-text-primary font-mono">
+                            {doc.number}
+                          </p>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="text-right">
+                              <p className="text-sm font-medium text-text-primary whitespace-nowrap">
+                                {doc.total.toLocaleString("es-ES", {
+                                  style: "currency",
+                                  currency: "EUR",
+                                })}
+                              </p>
+                              <p className="text-xs text-text-secondary/50">
+                                {formatDate(doc.issue_date)}
+                              </p>
+                            </div>
+                            <StatusBadge status={doc.status} />
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </>
                 ))}
               </tbody>
             </table>

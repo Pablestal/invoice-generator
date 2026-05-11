@@ -28,6 +28,15 @@
   "saveToContacts": "¿Guardar este cliente en tu agenda de contactos?",
   "saveToContactsYes": "Sí, guardar en agenda",
   "saveToContactsNo": "Solo para este documento",
+  "gemini": {
+    "button": "Rellenar desde imagen",
+    "extractButton": "Extraer datos",
+    "extracting": "Analizando imagen...",
+    "changeImage": "Quitar imagen",
+    "selectDifferent": "Cambiar imagen",
+    "contactFound": "Hemos encontrado este contacto en tu agenda. Revisa que los datos sean correctos para este documento.",
+    "contactNotFound": "No encontramos este contacto en tu agenda. Revisa los datos antes de guardar."
+  },
   "lines": {
     "title": "Líneas",
     "quantity": "Cantidad",
@@ -44,8 +53,20 @@
     "tax": "IVA ({{rate}}%)",
     "total": "Total"
   },
+  "linkedQuote": {
+    "label": "Presupuesto asociado",
+    "optional": "Opcional",
+    "placeholder": "Buscar por número o cliente...",
+    "searching": "Buscando...",
+    "noResults": "Sin resultados"
+  },
   "notes": "Notas y condiciones",
   "notesPlaceholder": "Condiciones de pago, plazos, observaciones...",
+  "discardDialog": {
+    "message": "¿Estás seguro de que quieres descartar este documento? Los cambios no guardados se perderán.",
+    "cancel": "Cancelar",
+    "discard": "Descartar"
+  },
   "actions": {
     "save": "Guardar borrador",
     "saving": "Guardando...",
@@ -81,6 +102,7 @@
     "draft": "Borrador",
     "sent": "Enviado",
     "accepted": "Aceptado",
+    "converted": "Convertido",
     "rejected": "Rechazado"
   },
   "statusInvoice": {
@@ -98,6 +120,8 @@
     "duplicating": "Duplicando...",
     "convertToInvoice": "Convertir a Factura",
     "converting": "Convirtiendo...",
+    "viewLinkedInvoice": "Ver factura asociada",
+    "viewOriginQuote": "Ver presupuesto original",
     "clientSection": "Cliente",
     "individual": "Particular",
     "company": "Empresa",
@@ -111,12 +135,28 @@
     "totals": {
       "discount": "Descuento {{rate}}%"
     },
+    "convertConfirm": {
+      "title": "Convertir a Factura",
+      "message": "Se creará la factura {{number}} con fecha de hoy, {{date}}.",
+      "cancel": "Cancelar",
+      "confirm": "Crear Factura"
+    },
+    "delete": "Eliminar borrador",
+    "deleteConfirm": {
+      "message": "¿Estás seguro de que quieres eliminar este borrador? Esta acción no se puede deshacer.",
+      "confirm": "Eliminar",
+      "cancel": "Cancelar"
+    },
+    "previewPdf": "Vista previa",
+    "generatingPdf": "Generando...",
     "errors": {
       "loadFailed": "Error al cargar el documento",
       "notFound": "Documento no encontrado",
       "duplicateFailed": "Error al duplicar el documento",
       "statusChange": "Error al cambiar el estado",
-      "convertFailed": "Error al convertir a factura"
+      "convertFailed": "Error al convertir a factura",
+      "deleteFailed": "Error al eliminar el documento",
+      "downloadFailed": "Error al generar el PDF"
     }
   },
   "list": {
@@ -156,6 +196,7 @@
     },
     "noClient": "Sin cliente",
     "convertToInvoice": "Convertir a Factura",
+    "viewInvoice": "Ver factura",
     "downloadPdf": "Descargar PDF",
     "loadMore": "MOSTRAR MÁS DOCUMENTOS",
     "empty": {
@@ -166,7 +207,8 @@
     },
     "errors": {
       "statusChange": "Error al cambiar el estado",
-      "convertFailed": "Error al convertir a factura"
+      "convertFailed": "Error al convertir a factura",
+      "deleteFailed": "Error al eliminar el documento"
     },
     "sort": {
       "dateDesc": "Fecha: más reciente",

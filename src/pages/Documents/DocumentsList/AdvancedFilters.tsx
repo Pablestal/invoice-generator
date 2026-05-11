@@ -79,45 +79,53 @@ function PriceRangeSlider({
   const pct = (v: number) => ((v - min) / range) * 100;
   const step = Math.max(1, Math.round(range / 200) * RANGE_STEP / RANGE_STEP);
 
+  const [localMin, setLocalMin] = useState(valueMin);
+  const [localMax, setLocalMax] = useState(valueMax);
+
+  useEffect(() => { setLocalMin(valueMin); }, [valueMin]);
+  useEffect(() => { setLocalMax(valueMax); }, [valueMax]);
+
   return (
     <div className="px-1">
       <div className="flex justify-between text-xs font-medium text-text-primary mb-3">
-        <span>{formatEur(valueMin)}</span>
-        <span>{valueMax >= max ? "∞" : formatEur(valueMax)}</span>
+        <span>{formatEur(localMin)}</span>
+        <span>{localMax >= max ? "∞" : formatEur(localMax)}</span>
       </div>
 
       <div className="relative h-5 flex items-center">
         <div className="absolute inset-x-0 h-1 bg-accent/50 rounded-full" />
         <div
           className="absolute h-1 bg-text-primary rounded-full"
-          style={{ left: `${pct(valueMin)}%`, right: `${100 - pct(valueMax)}%` }}
+          style={{ left: `${pct(localMin)}%`, right: `${100 - pct(localMax)}%` }}
         />
         <input
           type="range"
           min={min}
           max={max}
           step={step}
-          value={valueMin}
+          value={localMin}
           disabled={min === max}
           onChange={(e) => {
             const v = Number(e.target.value);
-            if (v <= valueMax) onChangeMin(v);
+            if (v <= localMax) setLocalMin(v);
           }}
-          className="absolute inset-0 w-full appearance-none bg-transparent range-thumb disabled:cursor-not-allowed cursor-pointer"
-          style={{ zIndex: valueMin >= valueMax - step ? 5 : 3 }}
+          onPointerUp={() => onChangeMin(localMin)}
+          className="absolute inset-0 w-full appearance-none bg-transparent range-thumb pointer-events-none disabled:cursor-not-allowed"
+          style={{ zIndex: 3 }}
         />
         <input
           type="range"
           min={min}
           max={max}
           step={step}
-          value={valueMax}
+          value={localMax}
           disabled={min === max}
           onChange={(e) => {
             const v = Number(e.target.value);
-            if (v >= valueMin) onChangeMax(v);
+            if (v >= localMin) setLocalMax(v);
           }}
-          className="absolute inset-0 w-full appearance-none bg-transparent range-thumb disabled:cursor-not-allowed cursor-pointer"
+          onPointerUp={() => onChangeMax(localMax)}
+          className="absolute inset-0 w-full appearance-none bg-transparent range-thumb pointer-events-none disabled:cursor-not-allowed"
           style={{ zIndex: 4 }}
         />
       </div>

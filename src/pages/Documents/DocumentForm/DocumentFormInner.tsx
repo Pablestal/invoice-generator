@@ -1,15 +1,30 @@
-import { ArrowLeft, Check } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { ArrowLeft } from "lucide-react";
+import { useNavigate, useBlocker } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useDocumentForm } from "./hooks/useDocumentForm";
 import DocumentHeader from "./components/DocumentHeader";
 import ClientSection from "./components/ClientSection";
 import LineItemsSection from "./components/LineItemsSection";
 import TotalsPanel from "./components/TotalsPanel";
 import NewClientDialog from "./components/NewClientDialog";
+import FillFromImageButton from "./components/FillFromImageButton";
+
 
 export default function DocumentFormInner({ editId }: { editId?: string }) {
   const navigate = useNavigate();
+  const { t } = useTranslation("documents");
   const form = useDocumentForm(editId);
+
+  const blocker = useBlocker(form.isDirty && !form.saving);
+
+  const shouldWarnBeforeUnload = form.isDirty && !form.saving;
+  useEffect(() => {
+    if (!shouldWarnBeforeUnload) return;
+    const handler = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [shouldWarnBeforeUnload]);
 
   if (form.loading) {
     return (
@@ -58,12 +73,20 @@ export default function DocumentFormInner({ editId }: { editId?: string }) {
         docType={form.docType}
         number={form.number}
         issueDate={form.issueDate}
+        originQuote={form.originQuote}
+        originQuoteReadonly={form.originQuoteReadonly}
         errors={form.errors}
         onDocTypeChange={form.handleDocTypeChange}
         onNumberChange={form.handleNumberChange}
         onIssueDateChange={form.handleIssueDateChange}
+        onOriginQuoteSelect={form.handleOriginQuoteSelect}
+        onOriginQuoteClear={form.handleOriginQuoteClear}
         t={form.t}
       />
+
+      <div className="bg-surface rounded-xl border border-accent px-4 py-4 sm:px-6">
+        <FillFromImageButton onFill={form.handleGeminiFill} />
+      </div>
 
       <ClientSection
         contact={form.contact}
@@ -113,19 +136,10 @@ export default function DocumentFormInner({ editId }: { editId?: string }) {
         <button
           type="button"
           onClick={form.handleSave}
-          disabled={form.saving || form.saved}
+          disabled={form.saving}
           className="inline-flex items-center gap-2 bg-text-primary text-surface text-sm font-medium px-6 py-2.5 rounded-lg hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
         >
-          {form.saved ? (
-            <>
-              <Check size={14} />
-              {form.t("actions.saved")}
-            </>
-          ) : form.saving ? (
-            form.t("actions.saving")
-          ) : (
-            form.t("actions.save")
-          )}
+          {form.saving ? form.t("actions.saving") : form.t("actions.save")}
         </button>
       </div>
 
@@ -139,19 +153,10 @@ export default function DocumentFormInner({ editId }: { editId?: string }) {
         <button
           type="button"
           onClick={form.handleSave}
-          disabled={form.saving || form.saved}
+          disabled={form.saving}
           className="inline-flex items-center gap-2 bg-text-primary text-surface text-sm font-medium px-5 py-2.5 rounded-full shadow-lg hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
         >
-          {form.saved ? (
-            <>
-              <Check size={14} />
-              {form.t("actions.saved")}
-            </>
-          ) : form.saving ? (
-            form.t("actions.saving")
-          ) : (
-            form.t("actions.save")
-          )}
+          {form.saving ? form.t("actions.saving") : form.t("actions.save")}
         </button>
       </div>
 
@@ -159,7 +164,11 @@ export default function DocumentFormInner({ editId }: { editId?: string }) {
       {form.showNewClientDialog && (
         <NewClientDialog
           onSave={form.handleNewClientSave}
-          onClose={() => form.setShowNewClientDialog(false)}
+          onClose={() => {
+            form.setShowNewClientDialog(false);
+            form.setNewClientInitialData(undefined);
+          }}
+          initialData={form.newClientInitialData}
           t={form.t}
           tContacts={form.tContacts}
         />
@@ -185,6 +194,29 @@ export default function DocumentFormInner({ editId }: { editId?: string }) {
           t={form.t}
           tContacts={form.tContacts}
         />
+      )}
+
+      {/* Discard confirmation dialog */}
+      {blocker.state === "blocked" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-surface rounded-2xl shadow-xl p-6 w-full max-w-sm mx-4 space-y-4">
+            <p className="text-sm text-text-primary">{t("discardDialog.message")}</p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => blocker.reset()}
+                className="px-4 py-2 text-sm font-medium text-text-primary bg-background border border-accent rounded-xl hover:bg-accent/20 transition-colors cursor-pointer"
+              >
+                {t("discardDialog.cancel")}
+              </button>
+              <button
+                onClick={() => blocker.proceed()}
+                className="px-4 py-2 text-sm font-medium text-surface bg-red-600 rounded-xl hover:bg-red-700 transition-colors cursor-pointer"
+              >
+                {t("discardDialog.discard")}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

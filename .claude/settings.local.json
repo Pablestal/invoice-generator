@@ -16,7 +16,11 @@
       "Bash(npx tsc *)",
       "Bash(timeout 10 npm run dev)",
       "Bash(npx vite *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(node -e \"const p = require\\('./node_modules/react-router-dom/package.json'\\); console.log\\(p.version\\)\")",
+      "Bash(Get-Content \"C:\\\\Users\\\\pestevez\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-pestevez-Documents-invoice-generator\\\\477abc18-4a2f-4d1e-99c1-81bdd6cd60ca\\\\tasks\\\\bbsh2wmdn.output\" -Wait)",
+      "Bash(Select-String --line-buffered \"added|error|npm warn|ERR!\")",
+      "Bash(Remove-Item -Recurse -Force node_modules, package-lock.json -ErrorAction SilentlyContinue)"
     ]
   }
 }

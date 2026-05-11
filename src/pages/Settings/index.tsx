@@ -13,12 +13,15 @@ interface CompanyForm {
   company_postal_code: string;
   company_phone: string;
   company_email: string;
+  company_activity: string;
   company_logo: string;
   company_iban: string;
   company_tax_rate: string;
   company_quote_prefix: string;
   company_invoice_prefix: string;
   company_default_notes: string;
+  company_pdf_color: string;
+  company_pdf_language: string;
 }
 
 const EMPTY_FORM: CompanyForm = {
@@ -30,12 +33,15 @@ const EMPTY_FORM: CompanyForm = {
   company_postal_code: "",
   company_phone: "",
   company_email: "",
+  company_activity: "",
   company_logo: "",
   company_iban: "",
   company_tax_rate: "",
   company_quote_prefix: "",
   company_invoice_prefix: "",
   company_default_notes: "",
+  company_pdf_color: "#7e97ad",
+  company_pdf_language: "es",
 };
 
 function compressImage(
@@ -114,12 +120,15 @@ export default function SettingsPage() {
         company_postal_code: m.company_postal_code ?? "",
         company_phone: m.company_phone ?? "",
         company_email: m.company_email ?? "",
+        company_activity: m.company_activity ?? "",
         company_logo: m.company_logo ?? "",
         company_iban: m.company_iban ?? "",
         company_tax_rate: m.company_tax_rate ?? "",
         company_quote_prefix: m.company_quote_prefix ?? "",
         company_invoice_prefix: m.company_invoice_prefix ?? "",
         company_default_notes: m.company_default_notes ?? "",
+        company_pdf_color: m.company_pdf_color ?? "#7e97ad",
+        company_pdf_language: m.company_pdf_language ?? "es",
       });
     });
   }, []);
@@ -278,6 +287,20 @@ export default function SettingsPage() {
             />
           </Field>
         </div>
+
+        <Field label={t("activityDescription")}>
+          <textarea
+            className={`${inputClass} resize-none`}
+            rows={4}
+            maxLength={500}
+            placeholder={t("activityDescriptionPlaceholder")}
+            value={form.company_activity}
+            onChange={(e) => set("company_activity", e.target.value)}
+          />
+          <p className="mt-1.5 text-xs text-text-secondary/50 text-right">
+            {form.company_activity.length}/500
+          </p>
+        </Field>
       </Section>
 
       {/* ── Section 2: Document Preferences ── */}
@@ -339,9 +362,50 @@ export default function SettingsPage() {
           <textarea
             className={`${inputClass} resize-none`}
             rows={4}
+            maxLength={300}
             value={form.company_default_notes}
             onChange={(e) => set("company_default_notes", e.target.value)}
           />
+          <p className="mt-1.5 text-xs text-text-secondary/50 text-right">
+            {form.company_default_notes.length}/300
+          </p>
+        </Field>
+
+        <Field label={t("pdfColor")}>
+          <div className="flex items-center gap-3">
+            <label className="relative shrink-0 cursor-pointer">
+              <div
+                className="w-10 h-10 rounded-lg border border-accent"
+                style={{ backgroundColor: form.company_pdf_color || "#7e97ad" }}
+              />
+              <input
+                type="color"
+                className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                value={form.company_pdf_color || "#7e97ad"}
+                onChange={(e) => set("company_pdf_color", e.target.value)}
+              />
+            </label>
+            <input
+              className={inputClass}
+              value={form.company_pdf_color}
+              onChange={(e) => set("company_pdf_color", e.target.value)}
+              placeholder="#7e97ad"
+              maxLength={7}
+            />
+          </div>
+          <p className="mt-1.5 text-xs text-text-secondary/50">{t("pdfColorHint")}</p>
+        </Field>
+
+        <Field label={t("pdfLanguage")}>
+          <select
+            className={`${inputClass} cursor-pointer`}
+            value={form.company_pdf_language}
+            onChange={(e) => set("company_pdf_language", e.target.value)}
+          >
+            <option value="es">Español</option>
+            <option value="en">English</option>
+          </select>
+          <p className="mt-1.5 text-xs text-text-secondary/50">{t("pdfLanguageHint")}</p>
         </Field>
       </Section>
       {/* ── Save ── */}

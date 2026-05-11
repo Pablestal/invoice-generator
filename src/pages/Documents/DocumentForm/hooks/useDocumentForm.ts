@@ -1,34 +1,52 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { supabase } from "@/lib/supabase";
 import { useDocumentStore, type LineFormItem } from "@/store/documentStore";
 import type { DocumentType } from "@/types/document";
 import type { Contact, ContactFormData } from "@/types/contact";
 import { today, newLine, fmt as _fmt } from "../utils";
+import type { GeminiExtracted } from "./useGeminiExtract";
+import type { QuoteOption } from "../components/LinkedQuoteSelector";
 
 // fmt is only used for error messages via t(), not directly in the hook
 void _fmt;
 
+interface DuplicatePrefill {
+  type: DocumentType;
+  contactId: string | null;
+  lines: LineFormItem[];
+  discountPercent: number;
+  notes: string;
+  iban: string;
+}
+
 export function useDocumentForm(editId?: string) {
   const navigate = useNavigate();
+  const location = useLocation();
   const { t } = useTranslation("documents");
   const { t: tContacts } = useTranslation("contacts");
   const isNew = !editId;
+
+  const prefill = isNew
+    ? (location.state as { prefill?: DuplicatePrefill } | null)?.prefill
+    : undefined;
 
   const { generateNumber, fetchDocument, createDocument, updateDocument } =
     useDocumentStore();
 
   // ── Form state ──────────────────────────────────────────────────────────────
 
-  const [docType, setDocType] = useState<DocumentType>("invoice");
+  const [docType, setDocType] = useState<DocumentType>(prefill?.type ?? "invoice");
   const [number, setNumber] = useState("");
   const [issueDate, setIssueDate] = useState(today());
   const [contact, setContact] = useState<Contact | null>(null);
-  const [lines, setLines] = useState<LineFormItem[]>([newLine()]);
-  const [discountPercent, setDiscountPercent] = useState(0);
-  const [notes, setNotes] = useState("");
-  const [iban, setIban] = useState("");
+  const [originQuote, setOriginQuote] = useState<QuoteOption | null>(null);
+  const [originQuoteReadonly, setOriginQuoteReadonly] = useState(false);
+  const [lines, setLines] = useState<LineFormItem[]>(() => prefill?.lines ?? [newLine()]);
+  const [discountPercent, setDiscountPercent] = useState(prefill?.discountPercent ?? 0);
+  const [notes, setNotes] = useState(prefill?.notes ?? "");
+  const [iban, setIban] = useState(prefill?.iban ?? "");
 
   // ── Company metadata ────────────────────────────────────────────────────────
 
@@ -42,7 +60,7 @@ export function useDocumentForm(editId?: string) {
   const discountAmount =
     Math.round(lineSubtotal * (discountPercent / 100) * 100) / 100;
   const subtotal = Math.round((lineSubtotal - discountAmount) * 100) / 100;
-  const taxAmount = Math.round(subtotal * (taxRate / 100) * 100) / 100;
+  const taxAmount = Math.round(subtotal * taxRate) / 100;
   const total = Math.round((subtotal + taxAmount) * 100) / 100;
 
   // ── UI state ────────────────────────────────────────────────────────────────
@@ -50,7 +68,6 @@ export function useDocumentForm(editId?: string) {
   const [loading, setLoading] = useState(!isNew);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -67,6 +84,7 @@ export function useDocumentForm(editId?: string) {
 
   const [showNewClientDialog, setShowNewClientDialog] = useState(false);
   const [showEditClientDialog, setShowEditClientDialog] = useState(false);
+  const [newClientInitialData, setNewClientInitialData] = useState<ContactFormData | undefined>(undefined);
 
   // ── Refs ────────────────────────────────────────────────────────────────────
 
@@ -86,8 +104,10 @@ export function useDocumentForm(editId?: string) {
       const quoPrefix = m.company_quote_prefix || "CVN";
       setInvoicePrefix(invPrefix);
       setQuotePrefix(quoPrefix);
-      setNotes(m.company_default_notes ?? "");
-      setIban(m.company_iban ?? "");
+      if (!prefill) {
+        setNotes(m.company_default_notes ?? "");
+        setIban(m.company_iban ?? "");
+      }
 
       metaLoadedRef.current = true;
 
@@ -97,6 +117,36 @@ export function useDocumentForm(editId?: string) {
         setNumber(n);
       }
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── Load contact when duplicating ───────────────────────────────────────────
+
+  useEffect(() => {
+    if (!prefill?.contactId) return;
+    supabase
+      .from("contacts")
+      .select("*")
+      .eq("id", prefill.contactId)
+      .single()
+      .then(({ data }) => {
+        if (!data) return;
+        setContact({
+          id: data.id,
+          userId: data.user_id,
+          name: data.name ?? "",
+          entityType: data.entity_type ?? "individual",
+          taxId: data.tax_id ?? "",
+          street: data.street ?? "",
+          city: data.city ?? "",
+          province: data.province ?? "",
+          postalCode: data.postal_code ?? "",
+          email: data.email ?? "",
+          phone: data.phone ?? "",
+          createdAt: data.created_at ?? "",
+          updatedAt: data.updated_at ?? "",
+        });
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -152,7 +202,7 @@ export function useDocumentForm(editId?: string) {
         })),
       );
 
-      supabase
+      const contactPromise = supabase
         .from("contacts")
         .select("*")
         .eq("id", doc.contact_id)
@@ -175,8 +225,28 @@ export function useDocumentForm(editId?: string) {
               updatedAt: data.updated_at ?? "",
             });
           }
-          setLoading(false);
         });
+
+      const quotePromise = doc.origin_quote_id
+        ? supabase
+            .from("documents")
+            .select("id, number, contact_name, total, converted_to_invoice_id")
+            .eq("id", doc.origin_quote_id)
+            .single()
+            .then(({ data }) => {
+              if (data) {
+                setOriginQuote({
+                  id: data.id,
+                  number: data.number,
+                  contactName: data.contact_name ?? null,
+                  total: data.total,
+                });
+                setOriginQuoteReadonly(data.converted_to_invoice_id === editId);
+              }
+            })
+        : Promise.resolve();
+
+      Promise.all([contactPromise, quotePromise]).then(() => setLoading(false));
     });
   }, [editId, fetchDocument, t]);
 
@@ -196,7 +266,18 @@ export function useDocumentForm(editId?: string) {
 
   function handleDocTypeChange(type: DocumentType) {
     setDocType(type);
+    if (type === "quote" && !originQuoteReadonly) {
+      setOriginQuote(null);
+    }
     // genNumber effect fires automatically when docType changes and numberAutoRef.current is true
+  }
+
+  function handleOriginQuoteSelect(q: QuoteOption) {
+    setOriginQuote(q);
+  }
+
+  function handleOriginQuoteClear() {
+    setOriginQuote(null);
   }
 
   function handleNumberChange(value: string) {
@@ -398,6 +479,73 @@ export function useDocumentForm(editId?: string) {
     setNotes(v);
   }
 
+  // ── Gemini fill ─────────────────────────────────────────────────────────────
+
+  function handleGeminiFill(
+    extracted: GeminiExtracted,
+    contacts: Contact[],
+  ): { message: string; type: "info" | "error" } {
+    const extractedName = (extracted.contact?.name ?? "").toLowerCase().trim();
+    const matched = extractedName
+      ? contacts.find((c) => c.name.toLowerCase().trim() === extractedName)
+      : null;
+
+    if (matched) {
+      selectContact(matched);
+    } else {
+      const ec = extracted.contact ?? {};
+      setNewClientInitialData({
+        name: ec.name ?? "",
+        entityType: "individual",
+        taxId: ec.taxId ?? "",
+        street: ec.street ?? "",
+        city: ec.city ?? "",
+        province: ec.province ?? "",
+        postalCode: ec.postalCode ?? "",
+        email: ec.email ?? "",
+        phone: ec.phone ?? "",
+      });
+      setShowNewClientDialog(true);
+    }
+
+    if (extracted.lines?.length) {
+      setLines(
+        extracted.lines.map((l) => ({
+          _id: crypto.randomUUID(),
+          concept: l.concept ?? "",
+          quantity: Number(l.quantity) || 1,
+          unitPrice: Number(l.unitPrice) || 0,
+          total:
+            Math.round(
+              (Number(l.quantity) || 1) *
+                (Number(l.unitPrice) || 0) *
+                (1 - (Number(l.discount) || 0) / 100) *
+                100,
+            ) / 100,
+        })),
+      );
+    }
+
+    if (extracted.notes != null) {
+      setNotes(extracted.notes);
+    }
+
+    if (extracted.issueDate) {
+      setIssueDate(extracted.issueDate);
+    }
+
+    if (matched) {
+      return {
+        message: t("gemini.contactFound"),
+        type: "info",
+      };
+    }
+    return {
+      message: t("gemini.contactNotFound"),
+      type: "info",
+    };
+  }
+
   // ── Validation ───────────────────────────────────────────────────────────────
 
   async function validateAndCheck(): Promise<boolean> {
@@ -481,6 +629,17 @@ export function useDocumentForm(editId?: string) {
         type: docType,
         number: number.trim(),
         contactId: contact.id,
+        contactSnapshot: {
+          name: contact.name,
+          taxId: contact.taxId,
+          entityType: contact.entityType,
+          street: contact.street,
+          city: contact.city,
+          province: contact.province,
+          postalCode: contact.postalCode,
+          email: contact.email,
+          phone: contact.phone,
+        },
         issueDate,
         lines: validLines,
         discountPercent,
@@ -490,6 +649,7 @@ export function useDocumentForm(editId?: string) {
         total,
         notes,
         iban,
+        originQuoteId: docType === "invoice" ? (originQuote?.id ?? undefined) : undefined,
       };
 
       let docId: string;
@@ -500,8 +660,7 @@ export function useDocumentForm(editId?: string) {
         docId = editId!;
       }
 
-      setSaved(true);
-      setTimeout(() => navigate(`/documents/${docId}`), 700);
+      navigate(`/documents/${docId}`);
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "";
 
@@ -541,10 +700,15 @@ export function useDocumentForm(editId?: string) {
     loading,
     loadError,
     saving,
-    saved,
     saveError,
     errors,
     isNew,
+    isDirty: isNew,
+    // origin quote
+    originQuote,
+    originQuoteReadonly,
+    handleOriginQuoteSelect,
+    handleOriginQuoteClear,
     // search state
     clientSearch,
     clientResults,
@@ -556,6 +720,10 @@ export function useDocumentForm(editId?: string) {
     setShowNewClientDialog,
     showEditClientDialog,
     setShowEditClientDialog,
+    newClientInitialData,
+    setNewClientInitialData,
+    // gemini
+    handleGeminiFill,
     // handlers
     handleDocTypeChange,
     handleNumberChange,

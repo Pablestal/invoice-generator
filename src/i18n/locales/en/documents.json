@@ -28,6 +28,15 @@
   "saveToContacts": "Save this client to your contacts?",
   "saveToContactsYes": "Yes, save to contacts",
   "saveToContactsNo": "Only for this document",
+  "gemini": {
+    "button": "Fill from image",
+    "extractButton": "Extract data",
+    "extracting": "Analysing image...",
+    "changeImage": "Remove image",
+    "selectDifferent": "Change image",
+    "contactFound": "We found this contact in your address book. Check that the details are correct for this document.",
+    "contactNotFound": "We could not find this contact in your address book. Review the details before saving."
+  },
   "lines": {
     "title": "Line items",
     "quantity": "Qty",
@@ -44,8 +53,20 @@
     "tax": "VAT ({{rate}}%)",
     "total": "Total"
   },
+  "linkedQuote": {
+    "label": "Linked quote",
+    "optional": "Optional",
+    "placeholder": "Search by number or client...",
+    "searching": "Searching...",
+    "noResults": "No results"
+  },
   "notes": "Notes and conditions",
   "notesPlaceholder": "Payment terms, deadlines, remarks...",
+  "discardDialog": {
+    "message": "Are you sure you want to discard this document? Unsaved changes will be lost.",
+    "cancel": "Cancel",
+    "discard": "Discard"
+  },
   "actions": {
     "save": "Save draft",
     "saving": "Saving...",
@@ -81,6 +102,7 @@
     "draft": "Draft",
     "sent": "Sent",
     "accepted": "Accepted",
+    "converted": "Converted",
     "rejected": "Rejected"
   },
   "statusInvoice": {
@@ -98,6 +120,8 @@
     "duplicating": "Duplicating...",
     "convertToInvoice": "Convert to Invoice",
     "converting": "Converting...",
+    "viewLinkedInvoice": "View linked invoice",
+    "viewOriginQuote": "View original quote",
     "clientSection": "Client",
     "individual": "Individual",
     "company": "Company",
@@ -111,12 +135,28 @@
     "totals": {
       "discount": "Discount {{rate}}%"
     },
+    "convertConfirm": {
+      "title": "Convert to Invoice",
+      "message": "Invoice {{number}} will be created with today's date ({{date}}).",
+      "cancel": "Cancel",
+      "confirm": "Create Invoice"
+    },
+    "delete": "Delete draft",
+    "deleteConfirm": {
+      "message": "Are you sure you want to delete this draft? This action cannot be undone.",
+      "confirm": "Delete",
+      "cancel": "Cancel"
+    },
+    "previewPdf": "Preview",
+    "generatingPdf": "Generating...",
     "errors": {
       "loadFailed": "Failed to load document",
       "notFound": "Document not found",
       "duplicateFailed": "Failed to duplicate document",
       "statusChange": "Failed to change status",
-      "convertFailed": "Failed to convert to invoice"
+      "convertFailed": "Failed to convert to invoice",
+      "deleteFailed": "Failed to delete document",
+      "downloadFailed": "Failed to generate PDF"
     }
   },
   "list": {
@@ -156,6 +196,7 @@
     },
     "noClient": "No client",
     "convertToInvoice": "Convert to Invoice",
+    "viewInvoice": "View invoice",
     "downloadPdf": "Download PDF",
     "loadMore": "SHOW MORE DOCUMENTS",
     "empty": {
@@ -166,7 +207,8 @@
     },
     "errors": {
       "statusChange": "Failed to change status",
-      "convertFailed": "Failed to convert to invoice"
+      "convertFailed": "Failed to convert to invoice",
+      "deleteFailed": "Failed to delete document"
     },
     "sort": {
       "dateDesc": "Date: most recent",

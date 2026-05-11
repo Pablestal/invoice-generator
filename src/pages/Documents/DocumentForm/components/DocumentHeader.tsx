@@ -1,24 +1,33 @@
 import type { DocumentType } from "@/types/document";
 import Field from "./Field";
+import LinkedQuoteSelector, { type QuoteOption } from "./LinkedQuoteSelector";
 import { inputClass } from "../utils";
 
 export default function DocumentHeader({
   docType,
   number,
   issueDate,
+  originQuote,
+  originQuoteReadonly,
   errors,
   onDocTypeChange,
   onNumberChange,
   onIssueDateChange,
+  onOriginQuoteSelect,
+  onOriginQuoteClear,
   t,
 }: {
   docType: DocumentType;
   number: string;
   issueDate: string;
+  originQuote: QuoteOption | null;
+  originQuoteReadonly: boolean;
   errors: Record<string, string>;
   onDocTypeChange: (type: DocumentType) => void;
   onNumberChange: (value: string) => void;
   onIssueDateChange: (value: string) => void;
+  onOriginQuoteSelect: (q: QuoteOption) => void;
+  onOriginQuoteClear: () => void;
   t: (k: string) => string;
 }) {
   return (
@@ -46,9 +55,13 @@ export default function DocumentHeader({
         </div>
       </div>
 
-      {/* Number + date */}
+      {/* Number + date (+ optional linked quote for invoices) */}
       <div className="bg-surface rounded-xl border border-accent p-4 sm:p-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div
+          className={`grid grid-cols-1 gap-4 ${
+            docType === "invoice" ? "sm:grid-cols-3" : "sm:grid-cols-2"
+          }`}
+        >
           <Field label={t("number")} error={errors.number}>
             <input
               className={`${inputClass} ${errors.number ? "border-red-400 focus:ring-red-400/20" : ""}`}
@@ -64,6 +77,15 @@ export default function DocumentHeader({
               onChange={(e) => onIssueDateChange(e.target.value)}
             />
           </Field>
+          {docType === "invoice" && (
+            <LinkedQuoteSelector
+              selected={originQuote}
+              onSelect={onOriginQuoteSelect}
+              onClear={onOriginQuoteClear}
+              readonly={originQuoteReadonly}
+              t={t}
+            />
+          )}
         </div>
       </div>
     </>

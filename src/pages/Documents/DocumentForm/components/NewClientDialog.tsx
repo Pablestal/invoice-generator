@@ -55,7 +55,7 @@ export default function NewClientDialog({
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-end sm:items-center justify-center z-50 px-0 sm:px-4">
-      <div className="bg-surface w-full sm:max-w-lg rounded-t-2xl sm:rounded-xl border border-accent p-6 shadow-lg max-h-[90vh] overflow-y-auto">
+      <div className="bg-surface w-full sm:max-w-lg rounded-t-2xl sm:rounded-xl border border-accent px-6 pt-6 pb-20 sm:p-6 shadow-lg max-h-[90vh] overflow-y-auto">
         {stage === "form" ? (
           <>
             <div className="flex items-center justify-between mb-5">
@@ -193,7 +193,7 @@ export default function NewClientDialog({
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 mt-5 pt-5 border-t border-accent/40">
+            <div className="flex justify-end gap-2 mt-5 mb-3">
               <button
                 type="button"
                 onClick={onClose}

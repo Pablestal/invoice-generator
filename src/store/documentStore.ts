@@ -10,10 +10,23 @@ export interface LineFormItem {
   total: number;
 }
 
+export interface ContactSnapshot {
+  name: string;
+  taxId: string;
+  entityType: "individual" | "company";
+  street: string;
+  city: string;
+  province: string;
+  postalCode: string;
+  email: string;
+  phone: string;
+}
+
 export interface DocumentFormInput {
   type: DocumentType;
   number: string;
   contactId: string;
+  contactSnapshot: ContactSnapshot;
   issueDate: string;
   lines: LineFormItem[];
   discountPercent: number;
@@ -23,6 +36,7 @@ export interface DocumentFormInput {
   total: number;
   notes: string;
   iban: string;
+  originQuoteId?: string;
 }
 
 export interface RawDocument {
@@ -30,6 +44,15 @@ export interface RawDocument {
   type: DocumentType;
   number: string;
   contact_id: string;
+  contact_name?: string;
+  contact_tax_id?: string;
+  contact_entity_type?: string;
+  contact_street?: string;
+  contact_city?: string;
+  contact_province?: string;
+  contact_postal_code?: string;
+  contact_email?: string;
+  contact_phone?: string;
   issue_date: string;
   issued_at?: string;
   discount: number;
@@ -88,6 +111,7 @@ export interface DocumentListFilters {
 
 interface DocumentState {
   generateNumber: (type: DocumentType, prefix: string) => Promise<string>;
+  getNextInvoiceNumber: () => Promise<string>;
   fetchDocument: (id: string) => Promise<{ doc: RawDocument; lines: RawLine[] } | null>;
   createDocument: (data: DocumentFormInput) => Promise<string>;
   updateDocument: (id: string, data: DocumentFormInput) => Promise<void>;
@@ -97,7 +121,8 @@ interface DocumentState {
     limit: number
   ) => Promise<{ items: DocumentListItem[]; hasMore: boolean }>;
   updateDocumentStatus: (id: string, status: string) => Promise<void>;
-  convertQuoteToInvoice: (quoteId: string) => Promise<string>;
+  convertQuoteToInvoice: (quoteId: string, invoiceNumber: string) => Promise<string>;
+  deleteDocument: (id: string) => Promise<void>;
 }
 
 export const useDocumentStore = create<DocumentState>(() => ({
@@ -151,6 +176,15 @@ export const useDocumentStore = create<DocumentState>(() => ({
         type: data.type,
         number: data.number,
         contact_id: data.contactId,
+        contact_name: data.contactSnapshot.name,
+        contact_tax_id: data.contactSnapshot.taxId,
+        contact_entity_type: data.contactSnapshot.entityType,
+        contact_street: data.contactSnapshot.street,
+        contact_city: data.contactSnapshot.city,
+        contact_province: data.contactSnapshot.province,
+        contact_postal_code: data.contactSnapshot.postalCode,
+        contact_email: data.contactSnapshot.email,
+        contact_phone: data.contactSnapshot.phone,
         issue_date: data.issueDate,
         discount: data.discountPercent,
         subtotal: data.subtotal,
@@ -159,6 +193,7 @@ export const useDocumentStore = create<DocumentState>(() => ({
         notes: data.notes,
         iban: data.iban,
         status: "draft",
+        origin_quote_id: data.originQuoteId ?? null,
         user_id: user.id,
       })
       .select()
@@ -191,6 +226,15 @@ export const useDocumentStore = create<DocumentState>(() => ({
         type: data.type,
         number: data.number,
         contact_id: data.contactId,
+        contact_name: data.contactSnapshot.name,
+        contact_tax_id: data.contactSnapshot.taxId,
+        contact_entity_type: data.contactSnapshot.entityType,
+        contact_street: data.contactSnapshot.street,
+        contact_city: data.contactSnapshot.city,
+        contact_province: data.contactSnapshot.province,
+        contact_postal_code: data.contactSnapshot.postalCode,
+        contact_email: data.contactSnapshot.email,
+        contact_phone: data.contactSnapshot.phone,
         issue_date: data.issueDate,
         discount: data.discountPercent,
         subtotal: data.subtotal,
@@ -198,6 +242,7 @@ export const useDocumentStore = create<DocumentState>(() => ({
         total: data.total,
         notes: data.notes,
         iban: data.iban,
+        origin_quote_id: data.originQuoteId ?? null,
       })
       .eq("id", id);
 
@@ -287,7 +332,18 @@ export const useDocumentStore = create<DocumentState>(() => ({
     if (error) throw new Error(error.message);
   },
 
-  convertQuoteToInvoice: async (quoteId) => {
+  getNextInvoiceNumber: async () => {
+    const store = useDocumentStore.getState();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) throw new Error("Not authenticated");
+    const prefix =
+      (user.user_metadata?.company_invoice_prefix as string | undefined) ?? "F";
+    return store.generateNumber("invoice", prefix);
+  },
+
+  convertQuoteToInvoice: async (quoteId, invoiceNumber) => {
     const store = useDocumentStore.getState();
 
     const result = await store.fetchDocument(quoteId);
@@ -299,17 +355,22 @@ export const useDocumentStore = create<DocumentState>(() => ({
     } = await supabase.auth.getUser();
     if (!user) throw new Error("Not authenticated");
 
-    const prefix =
-      (user.user_metadata?.company_invoice_prefix as string | undefined) ?? "F";
-    const number = await store.generateNumber("invoice", prefix);
-
     const { data: newDoc, error: docErr } = await supabase
       .from("documents")
       .insert({
         type: "invoice",
-        number,
+        number: invoiceNumber,
         contact_id: doc.contact_id,
-        issue_date: doc.issue_date,
+        contact_name: doc.contact_name,
+        contact_tax_id: doc.contact_tax_id,
+        contact_entity_type: doc.contact_entity_type,
+        contact_street: doc.contact_street,
+        contact_city: doc.contact_city,
+        contact_province: doc.contact_province,
+        contact_postal_code: doc.contact_postal_code,
+        contact_email: doc.contact_email,
+        contact_phone: doc.contact_phone,
+        issue_date: new Date().toISOString().split("T")[0],
         discount: doc.discount,
         subtotal: doc.subtotal,
         tax_amount: doc.tax_amount,
@@ -341,9 +402,14 @@ export const useDocumentStore = create<DocumentState>(() => ({
 
     await supabase
       .from("documents")
-      .update({ converted_to_invoice_id: newDoc.id })
+      .update({ converted_to_invoice_id: newDoc.id, status: "converted" })
       .eq("id", quoteId);
 
     return newDoc.id as string;
+  },
+
+  deleteDocument: async (id) => {
+    const { error } = await supabase.from("documents").delete().eq("id", id);
+    if (error) throw new Error(error.message);
   },
 }));

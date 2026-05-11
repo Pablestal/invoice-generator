@@ -23,7 +23,7 @@ export function today() {
 export function newLine(): LineFormItem {
   return {
     _id: crypto.randomUUID(),
-    quantity: 0,
+    quantity: 1,
     concept: "",
     unitPrice: 0,
     total: 0,

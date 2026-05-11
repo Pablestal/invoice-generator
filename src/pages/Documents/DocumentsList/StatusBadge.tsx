@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import type { DocumentType } from "@/types/document";
 
-const QUOTE_STATUSES = ["draft", "sent", "accepted", "rejected"] as const;
+const QUOTE_STATUSES = ["draft", "sent", "accepted", "converted", "rejected"] as const;
 const INVOICE_STATUSES = ["draft", "sent", "paid", "cancelled"] as const;
 
 function statusColor(status: string): string {
@@ -13,6 +13,8 @@ function statusColor(status: string): string {
       return "bg-[#DCFCE7] text-[#15803D]";
     case "sent":
       return "bg-[#DBEAFE] text-[#1D4ED8]";
+    case "converted":
+      return "bg-[#E0E7FF] text-[#4338CA]";
     case "rejected":
     case "cancelled":
       return "bg-[#FEE2E2] text-[#B91C1C]";
@@ -36,7 +38,12 @@ export default function StatusBadge({
 }: Props) {
   const { t } = useTranslation("documents");
   const [open, setOpen] = useState(false);
-  const [dropdownPos, setDropdownPos] = useState({ top: 0, left: 0, width: 0 });
+  const [dropdownPos, setDropdownPos] = useState<{
+    top?: number;
+    bottom?: number;
+    left: number;
+    width: number;
+  }>({ left: 0, width: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const statuses = docType === "quote" ? QUOTE_STATUSES : INVOICE_STATUSES;
@@ -51,11 +58,14 @@ export default function StatusBadge({
     if (!buttonRef.current) return;
     const rect = buttonRef.current.getBoundingClientRect();
     const dropdownWidth = rect.width + 40;
-    setDropdownPos({
-      top: rect.bottom + 4,
-      left: rect.left + rect.width / 2 - dropdownWidth / 2,
-      width: dropdownWidth,
-    });
+    const estimatedHeight = statuses.length * 44 + 8;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const left = rect.left + rect.width / 2 - dropdownWidth / 2;
+    if (spaceBelow < estimatedHeight) {
+      setDropdownPos({ bottom: window.innerHeight - rect.top + 4, left, width: dropdownWidth });
+    } else {
+      setDropdownPos({ top: rect.bottom + 4, left, width: dropdownWidth });
+    }
     setOpen((v) => !v);
   }
 
@@ -84,7 +94,7 @@ export default function StatusBadge({
       {open &&
         createPortal(
           <div
-            style={{ top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width }}
+            style={{ top: dropdownPos.top, bottom: dropdownPos.bottom, left: dropdownPos.left, width: dropdownPos.width }}
             className="fixed z-[9999] bg-surface border border-accent rounded-xl shadow-md py-1"
           >
             {statuses.map((s) => (

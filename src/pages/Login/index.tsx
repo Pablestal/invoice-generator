@@ -34,7 +34,11 @@ export default function LoginPage() {
       return;
     }
 
-    login({ id: data.user.id, email: data.user.email ?? "" });
+    login({
+      id: data.user.id,
+      email: data.user.email ?? "",
+      companyName: data.user.user_metadata?.company_name,
+    });
     navigate("/");
   }
 

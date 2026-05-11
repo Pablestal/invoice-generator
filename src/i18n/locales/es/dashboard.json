@@ -1,3 +1,40 @@
 {
-  "title": "Panel Principal"
+  "title": "Panel Principal",
+  "subtitle": "Bienvenido, {{name}}",
+  "createDocument": "Crear Documento",
+  "noClient": "Sin cliente",
+  "converting": "Convirtiendo...",
+  "sections": {
+    "pendingInvoices": {
+      "title": "Facturas pendientes",
+      "viewAll": "Ver todo",
+      "empty": "No hay facturas pendientes de cobro"
+    },
+    "acceptedQuotes": {
+      "title": "Presupuestos aceptados",
+      "viewAll": "Ver todo",
+      "empty": "No hay presupuestos aceptados pendientes de convertir",
+      "convertToInvoice": "Convertir a Factura"
+    },
+    "pendingQuotes": {
+      "title": "Presupuestos pendientes",
+      "viewAll": "Ver todo",
+      "empty": "No hay presupuestos pendientes de respuesta"
+    },
+    "recentDocs": {
+      "title": "Documentos recientes",
+      "empty": "No hay documentos todavía",
+      "createCta": "Crear tu primer documento"
+    }
+  },
+  "convertConfirm": {
+    "title": "Convertir a Factura",
+    "message": "Se creará la factura {{number}} con fecha de hoy, {{date}}.",
+    "cancel": "Cancelar",
+    "confirm": "Crear Factura"
+  },
+  "errors": {
+    "loadFailed": "Error al cargar el panel",
+    "convertFailed": "Error al convertir a factura"
+  }
 }

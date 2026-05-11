@@ -17,7 +17,11 @@ export function useAuthInit() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) {
-        login({ id: session.user.id, email: session.user.email ?? "" });
+        login({
+          id: session.user.id,
+          email: session.user.email ?? "",
+          companyName: session.user.user_metadata?.company_name,
+        });
       } else {
         logout();
       }

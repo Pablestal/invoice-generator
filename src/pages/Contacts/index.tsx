@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { usePersistedTab } from "@/hooks/usePersistedTab";
 import { useNavigate } from "react-router-dom";
 import { Search, UserPlus, Users } from "lucide-react";
 import { useContactStore } from "@/store/contactStore";
@@ -111,7 +112,7 @@ export default function ContactsPage() {
   const navigate = useNavigate();
   const { contacts, loading, fetchContacts } = useContactStore();
   const [search, setSearch] = useState("");
-  const [tab, setTab] = useState<Tab>("all");
+  const [tab, setTab] = usePersistedTab<Tab>("tab_contacts", "all");
 
   useEffect(() => {
     fetchContacts();

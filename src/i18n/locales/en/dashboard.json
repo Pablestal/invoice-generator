@@ -1,3 +1,40 @@
 {
-  "title": "Dashboard"
+  "title": "Dashboard",
+  "subtitle": "Welcome, {{name}}",
+  "createDocument": "Create Document",
+  "noClient": "No client",
+  "converting": "Converting...",
+  "sections": {
+    "pendingInvoices": {
+      "title": "Pending invoices",
+      "viewAll": "View all",
+      "empty": "No invoices pending payment"
+    },
+    "acceptedQuotes": {
+      "title": "Accepted quotes",
+      "viewAll": "View all",
+      "empty": "No accepted quotes pending conversion",
+      "convertToInvoice": "Convert to Invoice"
+    },
+    "pendingQuotes": {
+      "title": "Pending quotes",
+      "viewAll": "View all",
+      "empty": "No quotes pending response"
+    },
+    "recentDocs": {
+      "title": "Recent documents",
+      "empty": "No documents yet",
+      "createCta": "Create your first document"
+    }
+  },
+  "convertConfirm": {
+    "title": "Convert to Invoice",
+    "message": "Invoice {{number}} will be created with today's date ({{date}}).",
+    "cancel": "Cancel",
+    "confirm": "Create Invoice"
+  },
+  "errors": {
+    "loadFailed": "Failed to load dashboard",
+    "convertFailed": "Failed to convert to invoice"
+  }
 }

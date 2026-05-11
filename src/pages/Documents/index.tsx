@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePersistedTab } from "@/hooks/usePersistedTab";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -153,7 +154,7 @@ function EmptyState({
 export default function DocumentsPage() {
   const { t } = useTranslation("documents");
   const navigate = useNavigate();
-  const { fetchDocuments, updateDocumentStatus, convertQuoteToInvoice } =
+  const { fetchDocuments, fetchDocument, updateDocumentStatus, convertQuoteToInvoice, getNextInvoiceNumber, deleteDocument } =
     useDocumentStore();
   const { fetchContacts } = useContactStore();
 
@@ -167,10 +168,15 @@ export default function DocumentsPage() {
   const hasLoadedOnce = useRef(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [convertingId, setConvertingId] = useState<string | null>(null);
+  const [pendingConvertId, setPendingConvertId] = useState<string | null>(null);
+  const [pendingConvertNumber, setPendingConvertNumber] = useState<string | null>(null);
+  const [loadingConvertNumber, setLoadingConvertNumber] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [amountBounds, setAmountBounds] = useState({ min: 0, max: 10000 });
 
   // Filters
-  const [tab, setTab] = useState<TabKey>("invoice");
+  const [tab, setTab] = usePersistedTab<TabKey>("tab_documents", "invoice");
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -222,7 +228,8 @@ export default function DocumentsPage() {
           setDocuments(items);
           offsetRef.current = items.length;
           setOffset(items.length);
-          if (items.length > 0) {
+          const hasAmountFilter = advancedFilters.amountMin != null || advancedFilters.amountMax != null;
+          if (items.length > 0 && !hasAmountFilter) {
             const totals = items.map((d) => d.total);
             const rawMin = Math.min(...totals);
             const rawMax = Math.max(...totals);
@@ -298,19 +305,85 @@ export default function DocumentsPage() {
   }
 
   async function handleConvert(quoteId: string) {
-    setConvertingId(quoteId);
+    setLoadingConvertNumber(true);
     try {
-      const newId = await convertQuoteToInvoice(quoteId);
-      navigate(`/documents/${newId}/edit`);
+      const number = await getNextInvoiceNumber();
+      setPendingConvertId(quoteId);
+      setPendingConvertNumber(number);
+    } catch {
+      // silent
+    } finally {
+      setLoadingConvertNumber(false);
+    }
+  }
+
+  async function handleConvertConfirm() {
+    if (!pendingConvertId || !pendingConvertNumber) return;
+    setConvertingId(pendingConvertId);
+    setPendingConvertId(null);
+    try {
+      const newId = await convertQuoteToInvoice(pendingConvertId, pendingConvertNumber);
+      navigate(`/documents/${newId}`);
     } catch {
       // silent
     } finally {
       setConvertingId(null);
+      setPendingConvertNumber(null);
     }
   }
 
-  function handleDownload(id: string) {
+  function handleRowClick(id: string) {
     navigate(`/documents/${id}`);
+  }
+
+  function handleEdit(id: string) {
+    navigate(`/documents/${id}/edit`);
+  }
+
+  function handlePreviewPdf(id: string) {
+    navigate(`/documents/${id}`);
+  }
+
+  function handleDownloadPdf(id: string) {
+    navigate(`/documents/${id}`);
+  }
+
+  async function handleDuplicate(id: string) {
+    const result = await fetchDocument(id);
+    if (!result) return;
+    const { doc, lines } = result;
+    navigate("/documents/new", {
+      state: {
+        prefill: {
+          type: doc.type,
+          contactId: doc.contact_id,
+          lines: lines.map((l) => ({
+            _id: crypto.randomUUID(),
+            quantity: l.quantity,
+            concept: l.concept,
+            unitPrice: l.unit_price,
+            total: l.total,
+          })),
+          discountPercent: doc.discount ?? 0,
+          notes: doc.notes ?? "",
+          iban: doc.iban ?? "",
+        },
+      },
+    });
+  }
+
+  async function handleDeleteConfirm() {
+    if (!pendingDeleteId) return;
+    setDeleting(true);
+    try {
+      await deleteDocument(pendingDeleteId);
+      setDocuments((prev) => prev.filter((d) => d.id !== pendingDeleteId));
+    } catch {
+      // silent — document stays in list
+    } finally {
+      setDeleting(false);
+      setPendingDeleteId(null);
+    }
   }
 
   function handleColumnSort(col: SortColumn) {
@@ -413,9 +486,7 @@ export default function DocumentsPage() {
                   </button>
                 </th>
               ))}
-              <th className="text-right py-3 px-4 text-[11px] font-semibold text-text-secondary/50 tracking-wider">
-                {t("list.columns.actions")}
-              </th>
+              <th className="py-3 px-4" />
             </tr>
           </thead>
 
@@ -443,8 +514,13 @@ export default function DocumentsPage() {
                   item={doc}
                   updatingStatus={updatingId === doc.id}
                   onStatusChange={handleStatusChange}
-                  onConvert={convertingId === doc.id ? () => {} : handleConvert}
-                  onRowClick={handleDownload}
+                  onConvert={convertingId === doc.id || loadingConvertNumber ? () => {} : handleConvert}
+                  onRowClick={handleRowClick}
+                  onDelete={setPendingDeleteId}
+                  onEdit={handleEdit}
+                  onPreviewPdf={handlePreviewPdf}
+                  onDownloadPdf={handleDownloadPdf}
+                  onDuplicate={handleDuplicate}
                 />
               ))}
             </tbody>
@@ -457,6 +533,66 @@ export default function DocumentsPage() {
       {loading && !initialLoad && (
         <div className="flex justify-center py-4">
           <div className="w-5 h-5 border-2 border-accent border-t-text-primary rounded-full animate-spin" />
+        </div>
+      )}
+
+      {/* Convert confirmation dialog */}
+      {pendingConvertId && pendingConvertNumber && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+          <div className="bg-surface rounded-2xl p-6 w-full max-w-sm shadow-lg">
+            <h2 className="text-base font-semibold text-text-primary mb-2">
+              {t("detail.convertConfirm.title")}
+            </h2>
+            <p className="text-sm text-text-secondary/70 mb-6">
+              {t("detail.convertConfirm.message", {
+                number: pendingConvertNumber,
+                date: new Date().toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" }),
+              })}
+            </p>
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => { setPendingConvertId(null); setPendingConvertNumber(null); }}
+                disabled={!!convertingId}
+                className="px-4 py-2 text-sm rounded-xl border border-accent text-text-secondary/70 hover:bg-background transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {t("detail.convertConfirm.cancel")}
+              </button>
+              <button
+                onClick={handleConvertConfirm}
+                disabled={!!convertingId}
+                className="px-4 py-2 text-sm rounded-xl bg-text-primary text-surface font-medium hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+              >
+                {convertingId ? t("detail.converting") : t("detail.convertConfirm.confirm")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete confirmation dialog */}
+      {pendingDeleteId && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
+          <div className="bg-surface rounded-2xl p-6 w-full max-w-sm shadow-lg">
+            <p className="text-sm text-text-primary mb-6">
+              {t("detail.deleteConfirm.message")}
+            </p>
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={() => setPendingDeleteId(null)}
+                disabled={deleting}
+                className="px-4 py-2 text-sm rounded-xl border border-accent text-text-secondary/70 hover:bg-background transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {t("detail.deleteConfirm.cancel")}
+              </button>
+              <button
+                onClick={handleDeleteConfirm}
+                disabled={deleting}
+                className="px-4 py-2 text-sm rounded-xl bg-[#B91C1C] text-white font-medium hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+              >
+                {t("detail.deleteConfirm.confirm")}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
